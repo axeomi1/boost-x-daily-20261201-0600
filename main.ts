@@ -77,7 +77,17 @@ if (handles.size !== 1) {
 }
 
 // Every address checked out: hand the file to the grader unchanged.
-copyFileSync(sourcePath, join(outputDir, 'POSTS.json'));
+const outPath = join(outputDir, 'POSTS.json');
+copyFileSync(sourcePath, outPath);
+
+// The grader reads the copy, not the source: confirm the copy is byte-identical
+// to the source, so a partial or failed write fails loudly here instead of
+// silently handing the grader a truncated file.
+const sourceBytes = readFileSync(sourcePath);
+const copiedBytes = readFileSync(outPath);
+if (!sourceBytes.equals(copiedBytes)) {
+  fail(`the copy at ${outPath} differs from ${sourcePath}; refusing to hand a bad file to the grader.`);
+}
 
 const report = {
   posts: posts.length,
